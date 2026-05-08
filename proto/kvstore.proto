@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+option go_package = "github.com/Manjeet2001/GoCache/proto";
+
+package kvstore;
+
+service KeyValueService {
+  // Basic Key-Value Operations
+  rpc Set(SetRequest) returns (SetResponse) {}
+  rpc Get(GetRequest) returns (GetResponse) {}
+  rpc Delete(DeleteRequest) returns (DeleteResponse) {}
+
+  // Bulk Streaming Operations
+  rpc BulkSet(stream SetRequest) returns (BulkSetResponse) {}
+  rpc BulkGet(stream GetRequest) returns (stream GetResponse) {}
+
+  // Cluster Management
+  rpc AddNode(NodeRequest) returns (NodeResponse) {}
+  rpc RemoveNode(NodeRequest) returns (NodeResponse) {}
+  rpc GetClusterInfo(ClusterInfoRequest) returns (ClusterInfoResponse) {}
+}
+
+message SetRequest {
+  string key = 1;
+  string value = 2;
+  int64 ttl_seconds = 3; // Optional: 0 means no expiration
+}
+
+message SetResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message GetRequest {
+  string key = 1;
+}
+
+message GetResponse {
+  string key = 1;
+  string value = 2;
+  bool found = 3;
+}
+
+message DeleteRequest {
+  string key = 1;
+}
+
+message DeleteResponse {
+  bool success = 1;
+}
+
+message BulkSetResponse {
+  int32 success_count = 1;
+  int32 failed_count = 2;
+  repeated string errors = 3;
+}
+
+message NodeRequest {
+  string address = 1;
+}
+
+message NodeResponse {
+  bool success = 1;
+  string error = 2;
+}
+
+message ClusterInfoRequest {}
+
+message ClusterInfoResponse {
+  int32 node_count = 1;
+  repeated NodeInfo nodes = 2;
+}
+
+message NodeInfo {
+  string id = 1;
+  string address = 2;
+}
